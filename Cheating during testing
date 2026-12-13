@@ -1,0 +1,1439 @@
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Lighting = game:GetService("Lighting")
+
+local Player = Players.LocalPlayer
+local PlayerGui = Player:WaitForChild("PlayerGui")
+
+if PlayerGui:FindFirstChild("OpestEverHubGUI") then
+    PlayerGui.OpestEverHubGUI:Destroy()
+end
+
+local Cfg = {
+    Safety = false,
+    Avoid = false,
+    Support = false,
+    EspPlayer = false,
+    AntiLag = false,
+    SupportState = "OFF",
+    SupportRemain = 0,
+    PhotoMode = false,
+    PhotoCycleId = 0,
+    CycleId = 0,
+    Solved = false,
+    Ans = 0,
+    SafeScore = 100
+}
+
+local UI = {}
+local Fn = {}
+local LogLines = {}
+local SlideGrads = {}
+local SpinGrads = {}
+
+function Fn.AddLog(msg)
+    local t = os.date("%H:%M:%S")
+    table.insert(LogLines, 1, "[" .. t .. "] " .. tostring(msg))
+    if #LogLines > 30 then
+        table.remove(LogLines)
+    end
+    if UI.LogText then
+        UI.LogText.Text = table.concat(LogLines, "\n")
+    end
+end
+function Fn.BuildBaseUI()
+    UI.ScreenGui = Instance.new("ScreenGui")
+    UI.ScreenGui.Name = "OpestEverHubGUI"
+    UI.ScreenGui.ResetOnSpawn = false
+    UI.ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    UI.ScreenGui.Parent = PlayerGui
+
+    local seq = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 65, 95)),
+        ColorSequenceKeypoint.new(0.25, Color3.fromRGB(255, 200, 60)),
+        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(70, 235, 145)),
+        ColorSequenceKeypoint.new(0.75, Color3.fromRGB(75, 195, 255)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(185, 95, 255))
+    })
+
+    UI.MiniOpBtn = Instance.new("TextButton")
+    UI.MiniOpBtn.Name = "MiniOpLogo"
+    UI.MiniOpBtn.Size = UDim2.fromOffset(44, 44)
+    UI.MiniOpBtn.Position = UDim2.new(0, 14, 0, 56)
+    UI.MiniOpBtn.BackgroundColor3 = Color3.fromRGB(16, 18, 26)
+    UI.MiniOpBtn.Text = ""
+    UI.MiniOpBtn.Active = true
+    UI.MiniOpBtn.ZIndex = 20
+    UI.MiniOpBtn.Parent = UI.ScreenGui
+    Instance.new("UICorner", UI.MiniOpBtn).CornerRadius = UDim.new(0, 11)
+
+    local miniGlow = Instance.new("Frame")
+    miniGlow.Size = UDim2.new(1, 10, 1, 10)
+    miniGlow.Position = UDim2.fromOffset(-5, -5)
+    miniGlow.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    miniGlow.BackgroundTransparency = 0.52
+    miniGlow.ZIndex = 19
+    miniGlow.Parent = UI.MiniOpBtn
+    Instance.new("UICorner", miniGlow).CornerRadius = UDim.new(0, 13)
+    local gGlow = Instance.new("UIGradient", miniGlow)
+    gGlow.Color = seq
+    table.insert(SpinGrads, gGlow)
+
+    local miniStroke = Instance.new("UIStroke", UI.MiniOpBtn)
+    miniStroke.Thickness = 2.4
+    miniStroke.Color = Color3.fromRGB(255, 255, 255)
+    local s1 = Instance.new("UIGradient", miniStroke)
+    s1.Color = seq
+    table.insert(SpinGrads, s1)
+
+    local miniLbl = Instance.new("TextLabel")
+    miniLbl.Size = UDim2.fromScale(1, 1)
+    miniLbl.BackgroundTransparency = 1
+    miniLbl.Text = "OP"
+    miniLbl.Font = Enum.Font.GothamBlack
+    miniLbl.TextSize = 15
+    miniLbl.TextColor3 = Color3.fromRGB(255, 255, 255)
+    miniLbl.ZIndex = 21
+    miniLbl.Parent = UI.MiniOpBtn
+    local g1 = Instance.new("UIGradient", miniLbl)
+    g1.Color = seq
+    table.insert(SlideGrads, g1)
+
+    UI.HubW, UI.HubH = 535, 352
+    UI.Frame = Instance.new("Frame")
+    UI.Frame.Name = "MainFrame"
+    UI.Frame.Size = UDim2.fromOffset(UI.HubW, UI.HubH)
+    UI.Frame.Position = UDim2.new(0.5, -267, 0.5, -176)
+    UI.Frame.BackgroundColor3 = Color3.fromRGB(14, 16, 22)
+    UI.Frame.BorderSizePixel = 0
+    UI.Frame.ClipsDescendants = true
+    UI.Frame.Parent = UI.ScreenGui
+    Instance.new("UICorner", UI.Frame).CornerRadius = UDim.new(0, 12)
+end
+function Fn.BuildIntroUI()
+    local st = Instance.new("UIStroke", UI.Frame)
+    st.Color = Color3.fromRGB(65, 78, 105)
+    st.Thickness = 1.6
+
+    UI.IntroLabel = Instance.new("TextLabel")
+    UI.IntroLabel.Size = UDim2.new(1, -24, 0, 30)
+    UI.IntroLabel.Position = UDim2.fromOffset(12, 92)
+    UI.IntroLabel.BackgroundTransparency = 1
+    UI.IntroLabel.Text = "Loading OPEST EVER HUB V11..."
+    UI.IntroLabel.Font = Enum.Font.GothamBold
+    UI.IntroLabel.TextSize = 16
+    UI.IntroLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+    UI.IntroLabel.Parent = UI.Frame
+
+    UI.DotsHolder = Instance.new("Frame")
+    UI.DotsHolder.Size = UDim2.fromOffset(90, 30)
+    UI.DotsHolder.Position = UDim2.new(0.5, -45, 0, 130)
+    UI.DotsHolder.BackgroundTransparency = 1
+    UI.DotsHolder.Parent = UI.Frame
+
+    for i = 1, 3 do
+        local d = Instance.new("TextLabel")
+        d.Size = UDim2.fromOffset(24, 24)
+        d.Position = UDim2.fromOffset((i - 1) * 30 + 3, 12)
+        d.BackgroundTransparency = 1
+        d.Text = "•"
+        d.Font = Enum.Font.GothamBold
+        d.TextSize = 26
+        d.TextColor3 = Color3.fromRGB(100, 200, 255)
+        d.Parent = UI.DotsHolder
+    end
+
+    UI.BarBg = Instance.new("Frame")
+    UI.BarBg.Size = UDim2.new(0.75, 0, 0, 10)
+    UI.BarBg.Position = UDim2.new(0.125, 0, 0, 178)
+    UI.BarBg.BackgroundColor3 = Color3.fromRGB(30, 35, 48)
+    UI.BarBg.Parent = UI.Frame
+    Instance.new("UICorner", UI.BarBg).CornerRadius = UDim.new(1, 0)
+
+    UI.BarFill = Instance.new("Frame")
+    UI.BarFill.Size = UDim2.new(0, 0, 1, 0)
+    UI.BarFill.BackgroundColor3 = Color3.fromRGB(85, 190, 255)
+    UI.BarFill.Parent = UI.BarBg
+    Instance.new("UICorner", UI.BarFill).CornerRadius = UDim.new(1, 0)
+
+    UI.PercentIntro = Instance.new("TextLabel")
+    UI.PercentIntro.Size = UDim2.new(1, -24, 0, 24)
+    UI.PercentIntro.Position = UDim2.fromOffset(12, 198)
+    UI.PercentIntro.BackgroundTransparency = 1
+    UI.PercentIntro.Text = "0%"
+    UI.PercentIntro.Font = Enum.Font.GothamBold
+    UI.PercentIntro.TextSize = 14
+    UI.PercentIntro.TextColor3 = Color3.fromRGB(150, 210, 255)
+    UI.PercentIntro.Parent = UI.Frame
+end
+function Fn.BuildMathUI()
+    UI.MathFrame = Instance.new("Frame")
+    UI.MathFrame.Size = UDim2.fromScale(1, 1)
+    UI.MathFrame.BackgroundTransparency = 1
+    UI.MathFrame.Visible = false
+    UI.MathFrame.Parent = UI.Frame
+
+    local t = Instance.new("TextLabel")
+    t.Size = UDim2.new(1, -24, 0, 30)
+    t.Position = UDim2.fromOffset(12, 24)
+    t.BackgroundTransparency = 1
+    t.Text = "OPEST EVER HUB V11  •  KEY SYSTEM"
+    t.Font = Enum.Font.GothamBold
+    t.TextSize = 16
+    t.TextColor3 = Color3.fromRGB(115, 200, 255)
+    t.Parent = UI.MathFrame
+
+    UI.MathQuestion = Instance.new("TextLabel")
+    UI.MathQuestion.Size = UDim2.new(1, -24, 0, 42)
+    UI.MathQuestion.Position = UDim2.fromOffset(12, 74)
+    UI.MathQuestion.BackgroundTransparency = 1
+    UI.MathQuestion.Text = "391 + 65 = ?"
+    UI.MathQuestion.Font = Enum.Font.GothamBold
+    UI.MathQuestion.TextSize = 24
+    UI.MathQuestion.TextColor3 = Color3.fromRGB(255, 255, 255)
+    UI.MathQuestion.Parent = UI.MathFrame
+
+    UI.MathInput = Instance.new("TextBox")
+    UI.MathInput.Size = UDim2.new(0.65, 0, 0, 42)
+    UI.MathInput.Position = UDim2.new(0.175, 0, 0, 132)
+    UI.MathInput.BackgroundColor3 = Color3.fromRGB(24, 28, 38)
+    UI.MathInput.PlaceholderText = "Enter number..."
+    UI.MathInput.Text = ""
+    UI.MathInput.ClearTextOnFocus = false
+    UI.MathInput.Font = Enum.Font.GothamSemibold
+    UI.MathInput.TextSize = 16
+    UI.MathInput.TextColor3 = Color3.fromRGB(255, 255, 255)
+    UI.MathInput.Parent = UI.MathFrame
+    Instance.new("UICorner", UI.MathInput).CornerRadius = UDim.new(0, 8)
+    local inSt = Instance.new("UIStroke", UI.MathInput)
+    inSt.Color = Color3.fromRGB(70, 95, 135)
+    inSt.Thickness = 1.4
+
+    UI.SubmitMathBtn = Instance.new("TextButton")
+    UI.SubmitMathBtn.Size = UDim2.new(0.65, 0, 0, 40)
+    UI.SubmitMathBtn.Position = UDim2.new(0.175, 0, 0, 188)
+    UI.SubmitMathBtn.BackgroundColor3 = Color3.fromRGB(55, 130, 245)
+    UI.SubmitMathBtn.Text = "Unlock Hub"
+    UI.SubmitMathBtn.Font = Enum.Font.GothamBold
+    UI.SubmitMathBtn.TextSize = 15
+    UI.SubmitMathBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    UI.SubmitMathBtn.Parent = UI.MathFrame
+    Instance.new("UICorner", UI.SubmitMathBtn).CornerRadius = UDim.new(0, 8)
+
+    UI.MathStatus = Instance.new("TextLabel")
+    UI.MathStatus.Size = UDim2.new(1, -24, 0, 26)
+    UI.MathStatus.Position = UDim2.fromOffset(12, 242)
+    UI.MathStatus.BackgroundTransparency = 1
+    UI.MathStatus.Text = "Solve the math problem to continue"
+    UI.MathStatus.Font = Enum.Font.Gotham
+    UI.MathStatus.TextSize = 13
+    UI.MathStatus.TextColor3 = Color3.fromRGB(170, 180, 195)
+    UI.MathStatus.Parent = UI.MathFrame
+end
+function Fn.BuildTopBarUI()
+    UI.HubContainer = Instance.new("Frame")
+    UI.HubContainer.Size = UDim2.fromScale(1, 1)
+    UI.HubContainer.BackgroundTransparency = 1
+    UI.HubContainer.Visible = false
+    UI.HubContainer.Parent = UI.Frame
+
+    local TopBar = Instance.new("Frame")
+    TopBar.Size = UDim2.new(1, 0, 0, 42)
+    TopBar.BackgroundColor3 = Color3.fromRGB(19, 22, 31)
+    TopBar.BorderSizePixel = 0
+    TopBar.ZIndex = 2
+    TopBar.Parent = UI.HubContainer
+
+    local seq = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 80, 120)),
+        ColorSequenceKeypoint.new(0.25, Color3.fromRGB(255, 215, 75)),
+        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(75, 240, 165)),
+        ColorSequenceKeypoint.new(0.75, Color3.fromRGB(85, 195, 255)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(190, 95, 255))
+    })
+
+    UI.OpBadgeBtn = Instance.new("TextButton")
+    UI.OpBadgeBtn.Name = "OpBadgeBtn"
+    UI.OpBadgeBtn.Size = UDim2.fromOffset(38, 28)
+    UI.OpBadgeBtn.Position = UDim2.fromOffset(12, 7)
+    UI.OpBadgeBtn.BackgroundColor3 = Color3.fromRGB(18, 20, 28)
+    UI.OpBadgeBtn.Text = ""
+    UI.OpBadgeBtn.ZIndex = 4
+    UI.OpBadgeBtn.Parent = TopBar
+    Instance.new("UICorner", UI.OpBadgeBtn).CornerRadius = UDim.new(0, 7)
+
+    local opSt = Instance.new("UIStroke", UI.OpBadgeBtn)
+    opSt.Thickness = 2
+    opSt.Color = Color3.fromRGB(255, 255, 255)
+    local opG = Instance.new("UIGradient", opSt)
+    opG.Color = seq
+    table.insert(SpinGrads, opG)
+
+    local OpText = Instance.new("TextLabel")
+    OpText.Size = UDim2.fromScale(1, 1)
+    OpText.BackgroundTransparency = 1
+    OpText.Text = "OP"
+    OpText.Font = Enum.Font.GothamBlack
+    OpText.TextSize = 14
+    OpText.TextColor3 = Color3.fromRGB(255, 255, 255)
+    OpText.ZIndex = 5
+    OpText.Parent = UI.OpBadgeBtn
+    local opTxtG = Instance.new("UIGradient", OpText)
+    opTxtG.Color = seq
+    table.insert(SlideGrads, opTxtG)
+
+    local HubBrand = Instance.new("TextLabel")
+    HubBrand.Size = UDim2.new(1, -72, 0, 28)
+    HubBrand.Position = UDim2.fromOffset(60, 7)
+    HubBrand.BackgroundTransparency = 1
+    HubBrand.Text = "OPEST EVER HUB  |  V11 MOBILE"
+    HubBrand.Font = Enum.Font.GothamBlack
+    HubBrand.TextSize = 14
+    HubBrand.TextXAlignment = Enum.TextXAlignment.Left
+    HubBrand.TextColor3 = Color3.fromRGB(255, 255, 255)
+    HubBrand.ZIndex = 4
+    HubBrand.Parent = TopBar
+    local brandG = Instance.new("UIGradient", HubBrand)
+    brandG.Color = seq
+    table.insert(SlideGrads, brandG)
+
+    UI.HubClockLabel = Instance.new("TextLabel")
+    UI.HubClockLabel.Name = "HubClockLabel"
+    UI.HubClockLabel.Size = UDim2.fromOffset(115, 16)
+    UI.HubClockLabel.Position = UDim2.new(0, 10, 1, -18)
+    UI.HubClockLabel.BackgroundTransparency = 1
+    UI.HubClockLabel.Text = "Time: 00:00:00"
+    UI.HubClockLabel.Font = Enum.Font.Code
+    UI.HubClockLabel.TextSize = 11
+    UI.HubClockLabel.TextXAlignment = Enum.TextXAlignment.Left
+    UI.HubClockLabel.TextColor3 = Color3.fromRGB(145, 200, 255)
+    UI.HubClockLabel.ZIndex = 10
+    UI.HubClockLabel.Parent = UI.HubContainer
+end
+function Fn.BuildTabBarUI()
+    local TabBar = Instance.new("Frame")
+    TabBar.Size = UDim2.new(1, -24, 0, 36)
+    TabBar.Position = UDim2.fromOffset(12, 48)
+    TabBar.BackgroundColor3 = Color3.fromRGB(19, 22, 31)
+    TabBar.Parent = UI.HubContainer
+    Instance.new("UICorner", TabBar).CornerRadius = UDim.new(0, 9)
+
+    UI.TabEffects = {}
+
+    local function MakeTab(name, idx, seqOrColor)
+        local holder = Instance.new("Frame")
+        holder.Size = UDim2.new(0.20, -6, 1, -6)
+        holder.Position = UDim2.new((idx - 1) * 0.20, 3, 0, 3)
+        holder.BackgroundTransparency = 1
+        holder.Parent = TabBar
+
+        local glow = Instance.new("Frame")
+        glow.Size = UDim2.new(1, 4, 1, 4)
+        glow.Position = UDim2.fromOffset(-2, -2)
+        glow.BackgroundColor3 = typeof(seqOrColor) == "Color3" and seqOrColor or Color3.fromRGB(255, 255, 255)
+        glow.BackgroundTransparency = 0.78
+        glow.ZIndex = 1
+        glow.Parent = holder
+        Instance.new("UICorner", glow).CornerRadius = UDim.new(0, 7)
+
+        local btn = Instance.new("TextButton")
+        btn.Name = name .. "Tab"
+        btn.Size = UDim2.fromScale(1, 1)
+        btn.BackgroundColor3 = Color3.fromRGB(24, 28, 39)
+        btn.Text = name
+        btn.Font = Enum.Font.GothamBold
+        btn.TextSize = 12
+        btn.TextColor3 = Color3.fromRGB(245, 248, 255)
+        btn.AutoButtonColor = false
+        btn.ZIndex = 3
+        btn.Parent = holder
+        Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
+
+        local st = Instance.new("UIStroke", btn)
+        st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+        st.Thickness = 1.8
+        st.Color = typeof(seqOrColor) == "Color3" and seqOrColor or Color3.fromRGB(255, 255, 255)
+
+        if typeof(seqOrColor) == "ColorSequence" then
+            local gSt = Instance.new("UIGradient", st)
+            gSt.Color = seqOrColor
+            local gGl = Instance.new("UIGradient", glow)
+            gGl.Color = seqOrColor
+            table.insert(SlideGrads, gSt)
+            table.insert(SlideGrads, gGl)
+        end
+
+        local flash = Instance.new("Frame")
+        flash.Size = UDim2.fromScale(1, 1)
+        flash.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+        flash.BackgroundTransparency = 1
+        flash.ZIndex = 5
+        flash.Parent = btn
+        Instance.new("UICorner", flash).CornerRadius = UDim.new(0, 6)
+
+        UI.TabEffects[name] = {btn = btn, glow = glow, flash = flash}
+        return btn
+    end
+
+    local mainSeq = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 70, 95)),
+        ColorSequenceKeypoint.new(0.33, Color3.fromRGB(255, 215, 70)),
+        ColorSequenceKeypoint.new(0.66, Color3.fromRGB(70, 235, 145)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(185, 95, 255))
+    })
+    local updSeq = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 55, 75)),
+        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(65, 155, 255)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 55, 75))
+    })
+    local helpSeq = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 55, 75)),
+        ColorSequenceKeypoint.new(0.25, Color3.fromRGB(255, 155, 45)),
+        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 230, 70)),
+        ColorSequenceKeypoint.new(0.75, Color3.fromRGB(70, 235, 135)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(75, 185, 255))
+    })
+
+    UI.MenuTabBtn = MakeTab("Menu", 1, Color3.fromRGB(105, 195, 255))
+    UI.MainTabBtn = MakeTab("Main", 2, mainSeq)
+    UI.LogTabBtn = MakeTab("Log", 3, Color3.fromRGB(255, 155, 55))
+    UI.UpdateTabBtn = MakeTab("Update", 4, updSeq)
+    UI.HelpTabBtn = MakeTab("Help", 5, helpSeq)
+end
+function Fn.BuildPagesAndToggles()
+    UI.MenuPage = Instance.new("Frame")
+    UI.MenuPage.Size = UDim2.new(1, -24, 1, -108)
+    UI.MenuPage.Position = UDim2.fromOffset(12, 90)
+    UI.MenuPage.BackgroundTransparency = 1
+    UI.MenuPage.Parent = UI.HubContainer
+
+    UI.MainPage = Instance.new("ScrollingFrame")
+    UI.MainPage.Size = UDim2.new(1, -24, 1, -108)
+    UI.MainPage.Position = UDim2.fromOffset(12, 90)
+    UI.MainPage.BackgroundTransparency = 1
+    UI.MainPage.CanvasSize = UDim2.fromOffset(0, 275)
+    UI.MainPage.ScrollBarThickness = 4
+    UI.MainPage.Visible = false
+    UI.MainPage.Parent = UI.HubContainer
+
+    UI.LogPage = Instance.new("Frame")
+    UI.LogPage.Size = UDim2.new(1, -24, 1, -108)
+    UI.LogPage.Position = UDim2.fromOffset(12, 90)
+    UI.LogPage.BackgroundTransparency = 1
+    UI.LogPage.Visible = false
+    UI.LogPage.Parent = UI.HubContainer
+
+    UI.UpdatePage = Instance.new("ScrollingFrame")
+    UI.UpdatePage.Size = UDim2.new(1, -24, 1, -108)
+    UI.UpdatePage.Position = UDim2.fromOffset(12, 90)
+    UI.UpdatePage.BackgroundTransparency = 1
+    UI.UpdatePage.CanvasSize = UDim2.fromOffset(0, 1135)
+    UI.UpdatePage.ScrollBarThickness = 4
+    UI.UpdatePage.Visible = false
+    UI.UpdatePage.Parent = UI.HubContainer
+
+    UI.HelpPage = Instance.new("ScrollingFrame")
+    UI.HelpPage.Size = UDim2.new(1, -24, 1, -108)
+    UI.HelpPage.Position = UDim2.fromOffset(12, 90)
+    UI.HelpPage.BackgroundTransparency = 1
+    UI.HelpPage.CanvasSize = UDim2.fromOffset(0, 725)
+    UI.HelpPage.ScrollBarThickness = 4
+    UI.HelpPage.Visible = false
+    UI.HelpPage.Parent = UI.HubContainer
+
+    function Fn.MakeToggle(parent, size, pos, text, seqOrColor)
+        local btn = Instance.new("TextButton")
+        btn.Size = size
+        btn.Position = pos
+        btn.BackgroundColor3 = Color3.fromRGB(26, 31, 44)
+        btn.Text = text
+        btn.Font = Enum.Font.GothamBold
+        btn.TextSize = 13
+        btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+        btn.AutoButtonColor = false
+        btn.Parent = parent
+        Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 8)
+
+        local st = Instance.new("UIStroke", btn)
+        st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+        st.Thickness = 2
+        st.Color = typeof(seqOrColor) == "Color3" and seqOrColor or Color3.fromRGB(255, 255, 255)
+        if typeof(seqOrColor) == "ColorSequence" then
+            local g = Instance.new("UIGradient", st)
+            g.Color = seqOrColor
+            table.insert(SlideGrads, g)
+        end
+        return btn
+    end
+end
+function Fn.BuildMenuAndLogPages()
+    local Card = Instance.new("Frame")
+    Card.Size = UDim2.new(1, 0, 0, 158)
+    Card.BackgroundColor3 = Color3.fromRGB(21, 25, 35)
+    Card.Parent = UI.MenuPage
+    Instance.new("UICorner", Card).CornerRadius = UDim.new(0, 10)
+
+    UI.GameStatusLabel = Instance.new("TextLabel")
+    UI.GameStatusLabel.Size = UDim2.new(0.50, -8, 0, 24)
+    UI.GameStatusLabel.Position = UDim2.fromOffset(12, 10)
+    UI.GameStatusLabel.BackgroundTransparency = 1
+    UI.GameStatusLabel.Text = "Status: Waiting..."
+    UI.GameStatusLabel.Font = Enum.Font.GothamSemibold
+    UI.GameStatusLabel.TextSize = 13
+    UI.GameStatusLabel.TextXAlignment = Enum.TextXAlignment.Left
+    UI.GameStatusLabel.TextColor3 = Color3.fromRGB(145, 205, 255)
+    UI.GameStatusLabel.Parent = Card
+
+    UI.TeacherLabel = Instance.new("TextLabel")
+    UI.TeacherLabel.Size = UDim2.new(0.50, -10, 0, 24)
+    UI.TeacherLabel.Position = UDim2.new(0.50, 0, 0, 10)
+    UI.TeacherLabel.BackgroundTransparency = 1
+    UI.TeacherLabel.Text = "Teacher: Off"
+    UI.TeacherLabel.Font = Enum.Font.GothamSemibold
+    UI.TeacherLabel.TextSize = 12
+    UI.TeacherLabel.TextXAlignment = Enum.TextXAlignment.Right
+    UI.TeacherLabel.TextColor3 = Color3.fromRGB(200, 210, 225)
+    UI.TeacherLabel.Parent = Card
+
+    UI.Percentage = Instance.new("TextLabel")
+    UI.Percentage.Size = UDim2.new(1, -24, 0, 56)
+    UI.Percentage.Position = UDim2.fromOffset(12, 46)
+    UI.Percentage.BackgroundTransparency = 1
+    UI.Percentage.Text = "--%"
+    UI.Percentage.Font = Enum.Font.GothamBlack
+    UI.Percentage.TextSize = 42
+    UI.Percentage.TextColor3 = Color3.fromRGB(170, 170, 180)
+    UI.Percentage.Parent = Card
+
+    UI.WarningLabel = Instance.new("TextLabel")
+    UI.WarningLabel.Size = UDim2.new(1, -24, 0, 22)
+    UI.WarningLabel.Position = UDim2.fromOffset(12, 116)
+    UI.WarningLabel.BackgroundTransparency = 1
+    UI.WarningLabel.Text = "DANGER! TEACHER IS LOOKING!"
+    UI.WarningLabel.Font = Enum.Font.GothamBold
+    UI.WarningLabel.TextSize = 13
+    UI.WarningLabel.TextColor3 = Color3.fromRGB(255, 80, 80)
+    UI.WarningLabel.Visible = false
+    UI.WarningLabel.Parent = Card
+
+    local rbSeq = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 80, 120)),
+        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(75, 240, 155)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(95, 195, 255))
+    })
+    UI.SafetyBtn = Fn.MakeToggle(UI.MenuPage, UDim2.new(1, 0, 0, 44), UDim2.fromOffset(0, 170), "Safety Tracker: OFF", rbSeq)
+
+    local LogBox = Instance.new("ScrollingFrame")
+    LogBox.Size = UDim2.new(1, 0, 1, -40)
+    LogBox.BackgroundColor3 = Color3.fromRGB(20, 23, 32)
+    LogBox.CanvasSize = UDim2.fromOffset(0, 480)
+    LogBox.ScrollBarThickness = 4
+    LogBox.Parent = UI.LogPage
+    Instance.new("UICorner", LogBox).CornerRadius = UDim.new(0, 8)
+
+    UI.LogText = Instance.new("TextLabel")
+    UI.LogText.Size = UDim2.new(1, -14, 0, 470)
+    UI.LogText.Position = UDim2.fromOffset(8, 6)
+    UI.LogText.BackgroundTransparency = 1
+    UI.LogText.Text = "[Ready] V11 Mobile Log initialized."
+    UI.LogText.Font = Enum.Font.Code
+    UI.LogText.TextSize = 11
+    UI.LogText.TextWrapped = true
+    UI.LogText.TextXAlignment = Enum.TextXAlignment.Left
+    UI.LogText.TextYAlignment = Enum.TextYAlignment.Top
+    UI.LogText.TextColor3 = Color3.fromRGB(255, 195, 130)
+    UI.LogText.Parent = LogBox
+
+    UI.ClearLogBtn = Instance.new("TextButton")
+    UI.ClearLogBtn.Size = UDim2.new(1, 0, 0, 32)
+    UI.ClearLogBtn.Position = UDim2.new(0, 0, 1, -34)
+    UI.ClearLogBtn.BackgroundColor3 = Color3.fromRGB(185, 55, 65)
+    UI.ClearLogBtn.Text = "Clear Log"
+    UI.ClearLogBtn.Font = Enum.Font.GothamBold
+    UI.ClearLogBtn.TextSize = 12
+    UI.ClearLogBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    UI.ClearLogBtn.Parent = UI.LogPage
+    Instance.new("UICorner", UI.ClearLogBtn).CornerRadius = UDim.new(0, 8)
+end
+function Fn.BuildMainPage()
+    local rbSeq = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 80, 120)),
+        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(75, 240, 155)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(95, 195, 255))
+    })
+    local bwSeq = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(20, 20, 25)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 255, 255))
+    })
+    local ygSeq = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 225, 65)),
+        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(70, 235, 130)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 225, 65))
+    })
+
+    UI.AvoidBtn = Fn.MakeToggle(UI.MainPage, UDim2.new(0.49, -4, 0, 36), UDim2.fromOffset(0, 0), "Auto Avoid: OFF", Color3.fromRGB(255, 155, 55))
+    UI.SupportBtn = Fn.MakeToggle(UI.MainPage, UDim2.new(0.49, -4, 0, 36), UDim2.fromOffset(0, 42), "Answer support: OFF", rbSeq)
+    UI.EspPlayerBtn = Fn.MakeToggle(UI.MainPage, UDim2.new(0.49, -4, 0, 36), UDim2.fromOffset(0, 84), "ESP Player: OFF", bwSeq)
+
+    UI.SupportBarBox = Instance.new("Frame")
+    UI.SupportBarBox.Size = UDim2.new(0.49, -4, 0, 20)
+    UI.SupportBarBox.Position = UDim2.fromOffset(0, 126)
+    UI.SupportBarBox.BackgroundColor3 = Color3.fromRGB(25, 30, 42)
+    UI.SupportBarBox.Visible = false
+    UI.SupportBarBox.Parent = UI.MainPage
+    Instance.new("UICorner", UI.SupportBarBox).CornerRadius = UDim.new(0, 6)
+
+    UI.SupportBarFill = Instance.new("Frame")
+    UI.SupportBarFill.Size = UDim2.new(1, 0, 1, 0)
+    UI.SupportBarFill.BackgroundColor3 = Color3.fromRGB(55, 175, 115)
+    UI.SupportBarFill.Parent = UI.SupportBarBox
+    Instance.new("UICorner", UI.SupportBarFill).CornerRadius = UDim.new(0, 6)
+
+    UI.SupportBarLabel = Instance.new("TextLabel")
+    UI.SupportBarLabel.Size = UDim2.fromScale(1, 1)
+    UI.SupportBarLabel.BackgroundTransparency = 1
+    UI.SupportBarLabel.Text = "Support: 07:00"
+    UI.SupportBarLabel.Font = Enum.Font.GothamBold
+    UI.SupportBarLabel.TextSize = 11
+    UI.SupportBarLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+    UI.SupportBarLabel.Parent = UI.SupportBarBox
+
+    local ModeHeader = Instance.new("TextLabel")
+    ModeHeader.Size = UDim2.new(0.49, -4, 0, 18)
+    ModeHeader.Position = UDim2.fromOffset(2, 152)
+    ModeHeader.BackgroundTransparency = 1
+    ModeHeader.Text = "— MODE —"
+    ModeHeader.Font = Enum.Font.GothamBlack
+    ModeHeader.TextSize = 12
+    ModeHeader.TextColor3 = Color3.fromRGB(130, 205, 255)
+    ModeHeader.Parent = UI.MainPage
+
+    UI.PhotoModeBtn = Fn.MakeToggle(UI.MainPage, UDim2.new(0.49, -4, 0, 36), UDim2.fromOffset(0, 174), "Photo: OFF", Color3.fromRGB(255, 85, 115))
+    UI.AntiLagBtn = Fn.MakeToggle(UI.MainPage, UDim2.new(0.49, -4, 0, 36), UDim2.fromOffset(0, 216), "Anti-lag: OFF", ygSeq)
+
+    local AnsCard = Instance.new("Frame")
+    AnsCard.Size = UDim2.new(0.51, -4, 0, 252)
+    AnsCard.Position = UDim2.new(0.49, 4, 0, 0)
+    AnsCard.BackgroundColor3 = Color3.fromRGB(21, 25, 35)
+    AnsCard.Parent = UI.MainPage
+    Instance.new("UICorner", AnsCard).CornerRadius = UDim.new(0, 8)
+
+    UI.AnsScroll = Instance.new("ScrollingFrame")
+    UI.AnsScroll.Size = UDim2.new(1, -8, 1, -28)
+    UI.AnsScroll.Position = UDim2.fromOffset(4, 3)
+    UI.AnsScroll.BackgroundTransparency = 1
+    UI.AnsScroll.CanvasSize = UDim2.fromOffset(240, 218)
+    UI.AnsScroll.ScrollBarThickness = 4
+    UI.AnsScroll.Parent = AnsCard
+
+    UI.AnswersLabel = Instance.new("TextLabel")
+    UI.AnswersLabel.Size = UDim2.fromOffset(232, 216)
+    UI.AnswersLabel.Position = UDim2.fromOffset(4, 1)
+    UI.AnswersLabel.BackgroundTransparency = 1
+    UI.AnswersLabel.Text = "Saved Answers:\nTurn ON Safety & feature"
+    UI.AnswersLabel.Font = Enum.Font.Code
+    UI.AnswersLabel.TextSize = 12
+    UI.AnswersLabel.TextWrapped = true
+    UI.AnswersLabel.TextXAlignment = Enum.TextXAlignment.Left
+    UI.AnswersLabel.TextYAlignment = Enum.TextYAlignment.Top
+    UI.AnswersLabel.TextColor3 = Color3.fromRGB(200, 220, 240)
+    UI.AnswersLabel.Parent = UI.AnsScroll
+
+    UI.RefreshAnsBtn = Instance.new("TextButton")
+    UI.RefreshAnsBtn.Size = UDim2.fromOffset(114, 22)
+    UI.RefreshAnsBtn.Position = UDim2.new(1, -120, 1, -25)
+    UI.RefreshAnsBtn.BackgroundColor3 = Color3.fromRGB(205, 48, 60)
+    UI.RefreshAnsBtn.Text = "Refresh Answer"
+    UI.RefreshAnsBtn.Font = Enum.Font.GothamBold
+    UI.RefreshAnsBtn.TextSize = 11
+    UI.RefreshAnsBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    UI.RefreshAnsBtn.ZIndex = 5
+    UI.RefreshAnsBtn.Parent = AnsCard
+    Instance.new("UICorner", UI.RefreshAnsBtn).CornerRadius = UDim.new(0, 6)
+end
+function Fn.BuildUpdatePage()
+    local function AddUpd(y, titleTxt, bodyTxt, cols)
+        local card = Instance.new("Frame")
+        card.Size = UDim2.new(1, -8, 0, 94)
+        card.Position = UDim2.fromOffset(2, y)
+        card.BackgroundColor3 = Color3.fromRGB(20, 24, 34)
+        card.Parent = UI.UpdatePage
+        Instance.new("UICorner", card).CornerRadius = UDim.new(0, 10)
+
+        local st = Instance.new("UIStroke", card)
+        st.Thickness = 2.1
+        st.Color = Color3.fromRGB(255, 255, 255)
+        local kps = {}
+        for i, c in ipairs(cols) do
+            table.insert(kps, ColorSequenceKeypoint.new((i - 1) / #cols, c))
+        end
+        table.insert(kps, ColorSequenceKeypoint.new(1, cols[1]))
+        local g = Instance.new("UIGradient", st)
+        g.Color = ColorSequence.new(kps)
+        table.insert(SlideGrads, g)
+
+        local t = Instance.new("TextLabel")
+        t.Size = UDim2.new(1, -24, 0, 22)
+        t.Position = UDim2.fromOffset(12, 6)
+        t.BackgroundTransparency = 1
+        t.Text = titleTxt
+        t.Font = Enum.Font.GothamBlack
+        t.TextSize = 15
+        t.TextXAlignment = Enum.TextXAlignment.Left
+        t.TextColor3 = Color3.fromRGB(255, 255, 255)
+        t.Parent = card
+
+        local d = Instance.new("TextLabel")
+        d.Size = UDim2.new(1, -24, 0, 56)
+        d.Position = UDim2.fromOffset(12, 30)
+        d.BackgroundTransparency = 1
+        d.Text = bodyTxt
+        d.Font = Enum.Font.GothamSemibold
+        d.TextSize = 12
+        d.TextWrapped = true
+        d.TextXAlignment = Enum.TextXAlignment.Left
+        d.TextYAlignment = Enum.TextYAlignment.Top
+        d.TextColor3 = Color3.fromRGB(220, 230, 245)
+        d.Parent = card
+    end
+
+    AddUpd(4, "Update v11", "Add an anti-lag switch.", {Color3.fromRGB(255, 225, 65), Color3.fromRGB(70, 235, 130)})
+    AddUpd(106, "Update v10", "Rework Photo, Auto Avoid, increase Hub size by 1%.", {Color3.fromRGB(255, 55, 75), Color3.fromRGB(255, 255, 255), Color3.fromRGB(18, 18, 24), Color3.fromRGB(65, 165, 255)})
+    AddUpd(208, "Update v9", "Add more time for the Hub, increase the Hub size by 1%.", {Color3.fromRGB(255, 55, 75), Color3.fromRGB(255, 225, 65)})
+    AddUpd(310, "Update v8", "Rework the math key input section, rework the answer support, add an ESP player switch, and increase the Hub size by 3%.", {Color3.fromRGB(255, 55, 75), Color3.fromRGB(255, 155, 45), Color3.fromRGB(255, 230, 70), Color3.fromRGB(70, 175, 255)})
+    AddUpd(412, "Update v7.5", "Revise the Answer support, revise the Safety document", {Color3.fromRGB(255, 55, 75), Color3.fromRGB(255, 255, 255), Color3.fromRGB(70, 235, 130)})
+    AddUpd(514, "Update v6", "Rewrite Answer Support, rename Answer ESP to Answer support", {Color3.fromRGB(20, 20, 25), Color3.fromRGB(255, 255, 255)})
+    AddUpd(616, "Update v5", "Increase the Hub size by 1%, add a 'Help' section, and rewrite the ESP Answers.", {Color3.fromRGB(255, 70, 110), Color3.fromRGB(255, 235, 75), Color3.fromRGB(95, 195, 255)})
+    AddUpd(718, "Update v4", "Rewrite Answer ESP and Photo, rename auto photo to Photo and increase the Hub size by 2%.", {Color3.fromRGB(255, 60, 80), Color3.fromRGB(255, 155, 45), Color3.fromRGB(255, 230, 75)})
+    AddUpd(820, "Update v3", "Rework Answer ESP, Auto photo", {Color3.fromRGB(255, 65, 85), Color3.fromRGB(65, 175, 255), Color3.fromRGB(65, 235, 130)})
+    AddUpd(922, "Update v2", "Rework Answer ESP, Auto photo, and increase Hub size by 1%.", {Color3.fromRGB(65, 175, 255), Color3.fromRGB(65, 235, 130)})
+    AddUpd(1024, "Update v1", "Redo Answer ESP, Auto photo", {Color3.fromRGB(255, 150, 45), Color3.fromRGB(255, 55, 75)})
+end
+function Fn.BuildHelpPage()
+    local function AddHelp(y, h, titleTxt, bodyTxt, col)
+        local card = Instance.new("Frame")
+        card.Size = UDim2.new(1, -8, 0, h)
+        card.Position = UDim2.fromOffset(2, y)
+        card.BackgroundColor3 = Color3.fromRGB(20, 24, 34)
+        card.Parent = UI.HelpPage
+        Instance.new("UICorner", card).CornerRadius = UDim.new(0, 9)
+
+        local st = Instance.new("UIStroke", card)
+        st.Thickness = 1.6
+        st.Color = col
+
+        local t = Instance.new("TextLabel")
+        t.Size = UDim2.new(1, -20, 0, 22)
+        t.Position = UDim2.fromOffset(10, 6)
+        t.BackgroundTransparency = 1
+        t.Text = titleTxt
+        t.Font = Enum.Font.GothamBlack
+        t.TextSize = 14
+        t.TextXAlignment = Enum.TextXAlignment.Left
+        t.TextColor3 = col
+        t.Parent = card
+
+        local d = Instance.new("TextLabel")
+        d.Size = UDim2.new(1, -20, 0, h - 30)
+        d.Position = UDim2.fromOffset(10, 28)
+        d.BackgroundTransparency = 1
+        d.Text = bodyTxt
+        d.Font = Enum.Font.GothamSemibold
+        d.TextSize = 12
+        d.TextWrapped = true
+        d.TextXAlignment = Enum.TextXAlignment.Left
+        d.TextYAlignment = Enum.TextYAlignment.Top
+        d.TextColor3 = Color3.fromRGB(225, 235, 248)
+        d.Parent = card
+    end
+
+    AddHelp(4, 68, "Welcome", "Welcome, If you don't understand how this GUI works, click on 'Help' for instructions.", Color3.fromRGB(255, 225, 85))
+    AddHelp(80, 142, "Safety", "Located in the Menu section, if enabled, it highlights the teacher in red (Teacher ESP) and measures distance in studs so you know where they are without looking manually, and checks the safety percentage bar (<25% and 30-59% looking, >60% safe).", Color3.fromRGB(95, 200, 255))
+    AddHelp(230, 102, "Auto Avoid", "Located in the Main settings, if enabled, it will check the safety bar; if it's below 40%, it will automatically put away the phone and grab the stylus immediately.", Color3.fromRGB(255, 160, 65))
+    AddHelp(340, 132, "Photo", "Located in the Main section, when enabled, it will draw your phone out so you can press the \"Take photo\" button for 2 seconds, hold the stylus for 2 seconds, and repeat if the safety level is above 60%. If it's below 60%, it will cancel the operation.", Color3.fromRGB(255, 90, 115))
+    AddHelp(480, 96, "Anti Lag", "Located in the Main settings, if enabled, it will disable shaders and other features to reduce lag on your Mobile", Color3.fromRGB(165, 245, 95))
+    AddHelp(584, 134, "Answer support", "Located in the main section, if you enable it, it will provide support by saving your answers permanently until the end of the lesson (7 minutes). It will then reset the answers, and after 1 minute (the check period), it will start supporting again.", Color3.fromRGB(80, 235, 140))
+end
+function Fn.BindDragAndTabs()
+    local dragging, dragStart, startPos
+    UI.Frame.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+            dragging, dragStart, startPos = true, input.Position, UI.Frame.Position
+        end
+    end)
+    UserInputService.InputChanged:Connect(function(input)
+        if dragging and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseMovement) then
+            local delta = input.Position - dragStart
+            UI.Frame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+        end
+    end)
+    UserInputService.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+            dragging = false
+        end
+    end)
+
+    local opDrag, opMoved, opStart, opPos = false, false, nil, nil
+    UI.MiniOpBtn.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+            opDrag, opMoved, opStart, opPos = true, false, input.Position, UI.MiniOpBtn.Position
+        end
+    end)
+    UserInputService.InputChanged:Connect(function(input)
+        if opDrag and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseMovement) then
+            local delta = input.Position - opStart
+            if delta.Magnitude > 8 then
+                opMoved = true
+                UI.MiniOpBtn.Position = UDim2.new(opPos.X.Scale, opPos.X.Offset + delta.X, opPos.Y.Scale, opPos.Y.Offset + delta.Y)
+            end
+        end
+    end)
+    UserInputService.InputEnded:Connect(function(input)
+        if opDrag and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1) then
+            opDrag = false
+            if not opMoved then
+                UI.Frame.Visible = not UI.Frame.Visible
+            end
+        end
+    end)
+
+    UI.OpBadgeBtn.MouseButton1Click:Connect(function()
+        UI.Frame.Visible = false
+    end)
+
+    local activeColors = {
+        Menu = Color3.fromRGB(32, 56, 82),
+        Main = Color3.fromRGB(44, 36, 68),
+        Log = Color3.fromRGB(68, 44, 24),
+        Update = Color3.fromRGB(58, 34, 56),
+        Help = Color3.fromRGB(34, 58, 48)
+    }
+
+    function Fn.SetActiveTab(tab)
+        UI.MenuPage.Visible = (tab == "Menu")
+        UI.MainPage.Visible = (tab == "Main")
+        UI.LogPage.Visible = (tab == "Log")
+        UI.UpdatePage.Visible = (tab == "Update")
+        UI.HelpPage.Visible = (tab == "Help")
+
+        if UI.TabEffects then
+            for name, fx in pairs(UI.TabEffects) do
+                local isOn = (name == tab)
+                fx.btn.BackgroundColor3 = isOn and (activeColors[name] or Color3.fromRGB(36, 44, 62)) or Color3.fromRGB(24, 28, 39)
+                fx.glow.BackgroundTransparency = isOn and 0.48 or 0.78
+                if isOn and fx.flash then
+                    fx.flash.BackgroundTransparency = 0.38
+                    TweenService:Create(fx.flash, TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {BackgroundTransparency = 1}):Play()
+                end
+            end
+        end
+    end
+
+    UI.MenuTabBtn.MouseButton1Click:Connect(function() Fn.SetActiveTab("Menu") end)
+    UI.MainTabBtn.MouseButton1Click:Connect(function() Fn.SetActiveTab("Main") end)
+    UI.LogTabBtn.MouseButton1Click:Connect(function() Fn.SetActiveTab("Log") end)
+    UI.UpdateTabBtn.MouseButton1Click:Connect(function() Fn.SetActiveTab("Update") end)
+    UI.HelpTabBtn.MouseButton1Click:Connect(function() Fn.SetActiveTab("Help") end)
+end
+function Fn.BindToggleControls()
+    function Fn.ResetAnsBoxSize()
+        if UI.AnsScroll and UI.AnswersLabel then
+            UI.AnsScroll.CanvasSize = UDim2.fromOffset(240, 218)
+            UI.AnswersLabel.Size = UDim2.fromOffset(232, 216)
+            UI.AnswersLabel.TextWrapped = true
+        end
+    end
+
+    function Fn.UpdateSubTogglesUI()
+        UI.SafetyBtn.Text = "Safety Tracker: " .. (Cfg.Safety and "ON" or "OFF")
+        UI.SafetyBtn.BackgroundColor3 = Cfg.Safety and Color3.fromRGB(34, 48, 66) or Color3.fromRGB(26, 31, 44)
+        UI.AvoidBtn.Text = "Auto Avoid: " .. (Cfg.Avoid and "ON" or "OFF")
+        UI.AvoidBtn.BackgroundColor3 = Cfg.Avoid and Color3.fromRGB(62, 42, 26) or Color3.fromRGB(26, 31, 44)
+        UI.SupportBtn.Text = "Answer support: " .. (Cfg.Support and "ON" or "OFF")
+        UI.SupportBtn.BackgroundColor3 = Cfg.Support and Color3.fromRGB(36, 44, 68) or Color3.fromRGB(26, 31, 44)
+        UI.EspPlayerBtn.Text = "ESP Player: " .. (Cfg.EspPlayer and "ON" or "OFF")
+        UI.EspPlayerBtn.BackgroundColor3 = Cfg.EspPlayer and Color3.fromRGB(48, 48, 56) or Color3.fromRGB(26, 31, 44)
+        UI.PhotoModeBtn.Text = "Photo: " .. (Cfg.PhotoMode and "ON" or "OFF")
+        UI.PhotoModeBtn.BackgroundColor3 = Cfg.PhotoMode and Color3.fromRGB(54, 34, 58) or Color3.fromRGB(26, 31, 44)
+        UI.AntiLagBtn.Text = "Anti-lag: " .. (Cfg.AntiLag and "ON" or "OFF")
+        UI.AntiLagBtn.BackgroundColor3 = Cfg.AntiLag and Color3.fromRGB(38, 58, 36) or Color3.fromRGB(26, 31, 44)
+        if not Cfg.Support then UI.SupportBarBox.Visible = false end
+    end
+
+    UI.SafetyBtn.MouseButton1Click:Connect(function()
+        Cfg.Safety = not Cfg.Safety
+        Fn.AddLog("Safety & Teacher ESP: " .. tostring(Cfg.Safety))
+        if not Cfg.Safety then
+            Cfg.Avoid, Cfg.Support, Cfg.SupportState, Cfg.PhotoMode = false, false, "OFF", false
+            Cfg.CycleId, Cfg.PhotoCycleId = Cfg.CycleId + 1, Cfg.PhotoCycleId + 1
+            if Fn.ClearTeacherESP then Fn.ClearTeacherESP() end
+            UI.TeacherLabel.Text = "Teacher: Off"
+            UI.Percentage.Text = "--%"
+            UI.Percentage.TextColor3 = Color3.fromRGB(170, 170, 180)
+            UI.WarningLabel.Visible = false
+            Fn.ResetAnsBoxSize()
+            UI.AnswersLabel.Text = "Saved Answers:\nTurn ON Safety & feature"
+        end
+        Fn.UpdateSubTogglesUI()
+    end)
+
+    UI.AvoidBtn.MouseButton1Click:Connect(function()
+        if not Cfg.Safety then UI.AvoidBtn.Text = "Turn ON Safety!" task.delay(1, Fn.UpdateSubTogglesUI) return end
+        Cfg.Avoid = not Cfg.Avoid
+        Fn.AddLog("Auto Avoid (<40%): " .. tostring(Cfg.Avoid))
+        Fn.UpdateSubTogglesUI()
+    end)
+
+    UI.EspPlayerBtn.MouseButton1Click:Connect(function()
+        Cfg.EspPlayer = not Cfg.EspPlayer
+        Fn.AddLog("ESP Player: " .. tostring(Cfg.EspPlayer))
+        if not Cfg.EspPlayer and Fn.ClearPlayerESP then Fn.ClearPlayerESP() end
+        Fn.UpdateSubTogglesUI()
+    end)
+
+    UI.AntiLagBtn.MouseButton1Click:Connect(function()
+        Cfg.AntiLag = not Cfg.AntiLag
+        Fn.AddLog("Anti-lag Mobile: " .. tostring(Cfg.AntiLag))
+        if Fn.ToggleAntiLag then Fn.ToggleAntiLag(Cfg.AntiLag) end
+        Fn.UpdateSubTogglesUI()
+    end)
+
+    UI.RefreshAnsBtn.MouseButton1Click:Connect(function()
+        if Fn.ClearSavedAnswers then Fn.ClearSavedAnswers() end
+        Fn.ResetAnsBoxSize()
+        UI.AnswersLabel.TextColor3 = Color3.fromRGB(255, 130, 130)
+        UI.AnswersLabel.Text = "Refreshed! All saved answers cleared."
+        Fn.AddLog("Refresh Answer: Cleared!")
+    end)
+
+    UI.ClearLogBtn.MouseButton1Click:Connect(function()
+        table.clear(LogLines)
+        if UI.LogText then UI.LogText.Text = "[Cleared] Log is empty." end
+    end)
+end
+function Fn.InitPlayerESPSystem()
+    local PlayerESP = {}
+
+    function Fn.ClearPlayerESP()
+        for _, v in pairs(PlayerESP) do
+            if v.hl then pcall(function() v.hl:Destroy() end) end
+            if v.bb then pcall(function() v.bb:Destroy() end) end
+        end
+        table.clear(PlayerESP)
+    end
+
+    function Fn.UpdateAllPlayersESP()
+        if not Cfg.EspPlayer then
+            Fn.ClearPlayerESP()
+            return
+        end
+        for plr, entry in pairs(PlayerESP) do
+            if not plr.Parent or not plr.Character or not entry.hl or not entry.hl.Parent then
+                if entry.hl then pcall(function() entry.hl:Destroy() end) end
+                if entry.bb then pcall(function() entry.bb:Destroy() end) end
+                PlayerESP[plr] = nil
+            end
+        end
+        for _, plr in ipairs(Players:GetPlayers()) do
+            if plr ~= Player and plr.Character then
+                local char = plr.Character
+                local head = char:FindFirstChild("Head") or char:FindFirstChild("HumanoidRootPart")
+                if head and not PlayerESP[plr] then
+                    local hl = Instance.new("Highlight")
+                    hl.Name = "OpestPlayerRedESP"
+                    hl.FillColor = Color3.fromRGB(255, 30, 50)
+                    hl.FillTransparency = 0.45
+                    hl.OutlineColor = Color3.fromRGB(255, 255, 255)
+                    hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+                    hl.Parent = char
+
+                    local bb = Instance.new("BillboardGui")
+                    bb.Size = UDim2.fromOffset(130, 22)
+                    bb.StudsOffset = Vector3.new(0, 2.3, 0)
+                    bb.AlwaysOnTop = true
+                    bb.Parent = head
+
+                    local tag = Instance.new("TextLabel")
+                    tag.Size = UDim2.fromScale(1, 1)
+                    tag.BackgroundTransparency = 1
+                    tag.Text = "PLAYER: " .. plr.Name
+                    tag.Font = Enum.Font.GothamBold
+                    tag.TextSize = 11
+                    tag.TextColor3 = Color3.fromRGB(255, 85, 95)
+                    tag.TextStrokeTransparency = 0.25
+                    tag.Parent = bb
+
+                    PlayerESP[plr] = {hl = hl, bb = bb}
+                end
+            end
+        end
+    end
+end
+function Fn.InitAntiLagSystem()
+    local SavedLighting = {}
+    local SavedEffects = {}
+    local SavedParts = {}
+
+    function Fn.ToggleAntiLag(state)
+        if state then
+            SavedLighting.GlobalShadows = Lighting.GlobalShadows
+            SavedLighting.FogEnd = Lighting.FogEnd
+            pcall(function()
+                Lighting.GlobalShadows = false
+                Lighting.FogEnd = 9e9
+                settings().Rendering.QualityLevel = Enum.QualityLevel.Level01
+            end)
+            for _, eff in ipairs(Lighting:GetChildren()) do
+                if eff:IsA("PostEffect") or eff:IsA("Atmosphere") then
+                    SavedEffects[eff] = eff.Enabled
+                    pcall(function() eff.Enabled = false end)
+                end
+            end
+            for _, obj in ipairs(workspace:GetDescendants()) do
+                if obj:IsA("BasePart") then
+                    if not SavedParts[obj] then
+                        SavedParts[obj] = {mat = obj.Material, sh = obj.CastShadow}
+                    end
+                    obj.Material = Enum.Material.SmoothPlastic
+                    obj.CastShadow = false
+                elseif obj:IsA("ParticleEmitter") or obj:IsA("Trail") or obj:IsA("Beam") then
+                    SavedEffects[obj] = obj.Enabled
+                    obj.Enabled = false
+                end
+            end
+            UI.AnswersLabel.TextColor3 = Color3.fromRGB(165, 245, 95)
+            UI.AnswersLabel.Text = "Anti-lag ON:\nShaders, shadows & particles disabled!"
+        else
+            pcall(function()
+                if SavedLighting.GlobalShadows ~= nil then Lighting.GlobalShadows = SavedLighting.GlobalShadows end
+                if SavedLighting.FogEnd ~= nil then Lighting.FogEnd = SavedLighting.FogEnd end
+                settings().Rendering.QualityLevel = Enum.QualityLevel.Automatic
+            end)
+            for eff, oldState in pairs(SavedEffects) do
+                if eff and eff.Parent then pcall(function() eff.Enabled = oldState end) end
+            end
+            for part, info in pairs(SavedParts) do
+                if part and part.Parent then
+                    part.Material = info.mat
+                    part.CastShadow = info.sh
+                end
+            end
+            table.clear(SavedEffects)
+            table.clear(SavedParts)
+        end
+    end
+end
+function Fn.InitTeacherAndPaperSystem()
+    local TeacherESP = {}
+
+    function Fn.ClearTeacherESP()
+        for _, v in pairs(TeacherESP) do
+            if v.hl then pcall(function() v.hl:Destroy() end) end
+            if v.bb then pcall(function() v.bb:Destroy() end) end
+        end
+        table.clear(TeacherESP)
+    end
+
+    local function UpdateTeacherRedESP(model, head, distStuds)
+        if not model or not head then return end
+        local entry = TeacherESP[model]
+        if not entry then
+            local hl = Instance.new("Highlight")
+            hl.Name = "OpestTeacherRedESP"
+            hl.FillColor = Color3.fromRGB(255, 35, 55)
+            hl.FillTransparency = 0.42
+            hl.OutlineColor = Color3.fromRGB(255, 190, 190)
+            hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+            hl.Parent = model
+
+            local bb = Instance.new("BillboardGui")
+            bb.Size = UDim2.fromOffset(145, 26)
+            bb.StudsOffset = Vector3.new(0, 2.5, 0)
+            bb.AlwaysOnTop = true
+            bb.Parent = head
+
+            local tag = Instance.new("TextLabel")
+            tag.Size = UDim2.fromScale(1, 1)
+            tag.BackgroundTransparency = 1
+            tag.Font = Enum.Font.GothamBlack
+            tag.TextSize = 12
+            tag.TextColor3 = Color3.fromRGB(255, 70, 85)
+            tag.TextStrokeTransparency = 0.25
+            tag.Parent = bb
+
+            entry = {hl = hl, bb = bb, tag = tag}
+            TeacherESP[model] = entry
+        end
+        if entry and entry.tag then
+            entry.tag.Text = string.format("TEACHER [%d studs]", math.floor(distStuds + 0.5))
+        end
+    end
+
+    function Fn.FindNearestTeacherHead(Root)
+        if not Root then return nil, nil, 0 end
+        local bestDist, bestT, bestH = math.huge, nil, nil
+        for _, obj in ipairs(workspace:GetDescendants()) do
+            if obj:IsA("Model") and obj:FindFirstChildOfClass("Humanoid") and not Players:GetPlayerFromCharacter(obj) then
+                local low = obj.Name:lower()
+                if low:find("teacher") or low:find("prof") then
+                    local head = obj:FindFirstChild("Head") or obj:FindFirstChild("HumanoidRootPart")
+                    if head and head:IsA("BasePart") then
+                        local d = (Root.Position - head.Position).Magnitude
+                        if Cfg.Safety then UpdateTeacherRedESP(obj, head, d) end
+                        if d < bestDist then bestDist, bestT, bestH = d, obj, head end
+                    end
+                end
+            end
+        end
+        return bestT, bestH, bestDist
+    end
+
+    function Fn.StopViewingAndEquipPen(Char)
+        if not Char then return end
+        local Hum = Char:FindFirstChildOfClass("Humanoid")
+        local Bp = Player:FindFirstChild("Backpack")
+        if not Hum then return end
+        local Pen = (Bp and (Bp:FindFirstChild("Stylus") or Bp:FindFirstChild("Pen") or Bp:FindFirstChild("Pencil")))
+            or Char:FindFirstChild("Stylus") or Char:FindFirstChild("Pen") or Char:FindFirstChild("Pencil")
+        if Pen then Hum:EquipTool(Pen) else Hum:UnequipTools() end
+    end
+end
+function Fn.InitAnswerSupportSystem()
+    local SavedAnswers = {}
+
+    local function ParseText(txt)
+        if type(txt) ~= "string" or txt == "" then return end
+        local low = txt:lower()
+        if low:find("photo") or low:find("load") or low:find("music") then return end
+        for idx, ch in txt:gmatch("(%d+)%s*[%.:%-=]%s*([A-Da-d])") do
+            local n = tonumber(idx)
+            if n and n >= 1 and n <= 60 then SavedAnswers[n] = ch:upper() end
+        end
+    end
+
+    for _, name in ipairs({"ApplyAnswerPaperSurfaceGui", "PhoneDisplay"}) do
+        local rem = ReplicatedStorage:FindFirstChild(name, true)
+        if rem and rem:IsA("RemoteEvent") then
+            rem.OnClientEvent:Connect(function(...)
+                if not Cfg.Support or Cfg.SupportState ~= "ACTIVE" then return end
+                for _, arg in ipairs({...}) do
+                    if type(arg) == "table" then
+                        for k, v in pairs(arg) do
+                            local n = tonumber(tostring(k):match("(%d+)"))
+                            if n and n >= 1 and n <= 60 and type(v) == "string" and v:match("^[A-Da-d]$") then
+                                SavedAnswers[n] = v:upper()
+                            end
+                        end
+                    elseif type(arg) == "string" then
+                        ParseText(arg)
+                    end
+                end
+            end)
+        end
+    end
+
+    function Fn.FindPhoneTool(Char)
+        if Char then
+            for _, t in ipairs(Char:GetChildren()) do
+                if t:IsA("Tool") and t.Name:lower():find("phone") then return t end
+            end
+        end
+        local Bp = Player:FindFirstChild("Backpack")
+        if Bp then
+            for _, t in ipairs(Bp:GetChildren()) do
+                if t:IsA("Tool") and t.Name:lower():find("phone") then return t end
+            end
+        end
+        return nil
+    end
+
+    function Fn.ForceEquipPhoneMobile(Char)
+        if not Char then return false end
+        local Hum = Char:FindFirstChildOfClass("Humanoid")
+        local Phone = Fn.FindPhoneTool(Char)
+        if not Hum or not Phone then return false end
+        if Phone.Parent == Char then return true end
+        pcall(function() Hum:EquipTool(Phone) end)
+        task.wait(0.05)
+        if Phone.Parent ~= Char then pcall(function() Hum:UnequipTools() Phone.Parent = Char end) end
+        return (Phone.Parent == Char)
+    end
+
+    function Fn.CaptureFromPhoneScreen()
+        local Phone = Fn.FindPhoneTool(Player.Character)
+        if not Phone then return end
+        local autoIdx = 1
+        for _, v in ipairs(Phone:GetDescendants()) do
+            if (v:IsA("TextLabel") or v:IsA("TextBox")) and v.Text ~= "" then
+                local clean = v.Text:gsub("%s+", " "):gsub("^%s+", ""):gsub("%s+$", "")
+                local low = clean:lower()
+                if not low:find("photo") and not low:find("load") and not low:find("music") then
+                    ParseText(clean)
+                    if clean:match("^[A-Da-d]$") then SavedAnswers[autoIdx] = clean:upper() autoIdx = autoIdx + 1 end
+                end
+            end
+        end
+    end
+
+    function Fn.ClearSavedAnswers() table.clear(SavedAnswers) end
+
+    function Fn.GetSavedAnswers()
+        local ansMap, keys = {}, {}
+        for k, v in pairs(SavedAnswers) do
+            if k >= 1 and k <= 60 then ansMap[k] = v table.insert(keys, k) end
+        end
+        if #keys == 0 then return nil, nil, 1 end
+        table.sort(keys)
+        local perCol = 14
+        local numCols = math.ceil(#keys / perCol)
+        local rows = {}
+        for r = 1, math.min(#keys, perCol) do
+            local parts = {}
+            for c = 1, numCols do
+                local q = keys[(c - 1) * perCol + r]
+                if q then table.insert(parts, string.format("%-2d.%s", q, ansMap[q])) end
+            end
+            table.insert(rows, table.concat(parts, "  "))
+        end
+        return ansMap, table.concat(rows, "\n"), numCols
+    end
+end
+function Fn.StartEngine()
+    local function ShrinkAndExpand(cb)
+        pcall(function() TweenService:Create(UI.Frame, TweenInfo.new(0.2), {Size = UDim2.fromOffset(10, 10)}):Play() end)
+        task.wait(0.21)
+        if cb then cb() end
+        pcall(function() TweenService:Create(UI.Frame, TweenInfo.new(0.25), {Size = UDim2.fromOffset(UI.HubW, UI.HubH)}):Play() end)
+        task.wait(0.26)
+    end
+
+    local lastMathMode = 0
+    local function GenerateNewMath()
+        local mode = math.random(1, 3)
+        if mode == lastMathMode then mode = (mode % 3) + 1 end
+        lastMathMode = mode
+        if mode == 1 then
+            local a, b = math.random(120, 490), math.random(25, 99)
+            UI.MathQuestion.Text, Cfg.Ans = a .. " + " .. b .. " = ?", a + b
+        elseif mode == 2 then
+            local a, b = math.random(250, 650), math.random(40, 190)
+            UI.MathQuestion.Text, Cfg.Ans = a .. " - " .. b .. " = ?", a - b
+        else
+            local a, b = math.random(12, 35), math.random(4, 12)
+            UI.MathQuestion.Text, Cfg.Ans = a .. " × " .. b .. " = ?", a * b
+        end
+    end
+    GenerateNewMath()
+
+    task.spawn(function()
+        local t0 = tick()
+        while true do
+            local al = math.clamp((tick() - t0) / 3.0, 0, 1)
+            if UI.BarFill then UI.BarFill.Size = UDim2.new(al, 0, 1, 0) end
+            if UI.PercentIntro then UI.PercentIntro.Text = math.floor(al * 100) .. "%" end
+            if al >= 1 then break end
+            task.wait(0.03)
+        end
+        ShrinkAndExpand(function()
+            if UI.IntroLabel then UI.IntroLabel:Destroy() end
+            if UI.DotsHolder then UI.DotsHolder:Destroy() end
+            if UI.BarBg then UI.BarBg:Destroy() end
+            if UI.PercentIntro then UI.PercentIntro:Destroy() end
+            UI.MathFrame.Visible = true
+        end)
+    end)
+
+    local function CheckMathAnswer()
+        if Cfg.Solved then return end
+        local cleanNum = UI.MathInput.Text:gsub("%s+", ""):match("%-?%d+")
+        if cleanNum and tonumber(cleanNum) == Cfg.Ans then
+            Cfg.Solved = true
+            ShrinkAndExpand(function()
+                UI.MathFrame:Destroy()
+                UI.HubContainer.Visible = true
+                Fn.SetActiveTab("Menu")
+                Fn.AddLog("V11 Hub unlocked!")
+            end)
+        else
+            UI.MathStatus.Text = "Wrong answer! New question generated."
+            UI.MathStatus.TextColor3 = Color3.fromRGB(255, 95, 95)
+            UI.MathInput.Text = ""
+            GenerateNewMath()
+        end
+    end
+
+    UI.SubmitMathBtn.MouseButton1Click:Connect(CheckMathAnswer)
+    UI.MathInput.FocusLost:Connect(function(enterPressed)
+        if enterPressed then CheckMathAnswer() end
+    end)
+
+    UI.PhotoModeBtn.MouseButton1Click:Connect(function()
+        if not Cfg.Safety then UI.PhotoModeBtn.Text = "Turn ON Safety!" task.delay(1, Fn.UpdateSubTogglesUI) return end
+        Cfg.PhotoMode = not Cfg.PhotoMode
+        Cfg.PhotoCycleId = Cfg.PhotoCycleId + 1
+        local myPhotoId = Cfg.PhotoCycleId
+        Fn.ResetAnsBoxSize()
+        if Cfg.PhotoMode then
+            Cfg.Support, Cfg.SupportState = false, "OFF"
+            Cfg.CycleId = Cfg.CycleId + 1
+            Fn.UpdateSubTogglesUI()
+            task.spawn(function()
+                while Cfg.PhotoMode and Cfg.PhotoCycleId == myPhotoId do
+                    if Cfg.SafeScore <= 60 then
+                        if Player.Character then Fn.StopViewingAndEquipPen(Player.Character) end
+                        Cfg.PhotoMode = false
+                        Fn.UpdateSubTogglesUI()
+                        UI.AnswersLabel.TextColor3 = Color3.fromRGB(255, 100, 100)
+                        UI.AnswersLabel.Text = "Photo: Safety <= 60% (" .. Cfg.SafeScore .. "%) - Cancelled!"
+                        Fn.AddLog("Photo cancelled (Safety <= 60%)")
+                        return
+                    end
+                    Fn.ForceEquipPhoneMobile(Player.Character)
+                    UI.AnswersLabel.TextColor3 = Color3.fromRGB(75, 235, 120)
+                    UI.AnswersLabel.Text = "Photo Loop: Holding Phone (2s)..."
+                    for _ = 1, 20 do
+                        task.wait(0.1)
+                        if not Cfg.PhotoMode or Cfg.PhotoCycleId ~= myPhotoId or Cfg.SafeScore <= 60 then break end
+                    end
+                    if not Cfg.PhotoMode or Cfg.PhotoCycleId ~= myPhotoId or Cfg.SafeScore <= 60 then
+                        if Player.Character then Fn.StopViewingAndEquipPen(Player.Character) end
+                        Cfg.PhotoMode = false
+                        Fn.UpdateSubTogglesUI()
+                        return
+                    end
+                    if Player.Character then Fn.StopViewingAndEquipPen(Player.Character) end
+                    UI.AnswersLabel.TextColor3 = Color3.fromRGB(145, 210, 255)
+                    UI.AnswersLabel.Text = "Photo Loop: Holding Stylus (2s)..."
+                    for _ = 1, 20 do
+                        task.wait(0.1)
+                        if not Cfg.PhotoMode or Cfg.PhotoCycleId ~= myPhotoId or Cfg.SafeScore <= 60 then break end
+                    end
+                end
+            end)
+        else
+            if Player.Character then Fn.StopViewingAndEquipPen(Player.Character) end
+            Fn.UpdateSubTogglesUI()
+        end
+    end)
+end
+function Fn.StartLoopsAndBoot()
+    UI.SupportBtn.MouseButton1Click:Connect(function()
+        if not Cfg.Safety then UI.SupportBtn.Text = "Turn ON Safety!" task.delay(1, Fn.UpdateSubTogglesUI) return end
+        Cfg.Support = not Cfg.Support
+        if Cfg.Support then
+            Cfg.PhotoMode, Cfg.PhotoCycleId = false, Cfg.PhotoCycleId + 1
+            Cfg.CycleId = Cfg.CycleId + 1
+            local myId = Cfg.CycleId
+            Fn.UpdateSubTogglesUI()
+            UI.SupportBarBox.Visible = true
+            task.spawn(function()
+                while Cfg.Support and Cfg.CycleId == myId do
+                    Cfg.SupportState = "ACTIVE"
+                    UI.SupportBarFill.BackgroundColor3 = Color3.fromRGB(55, 175, 115)
+                    for s = 420, 1, -1 do
+                        if not Cfg.Support or Cfg.CycleId ~= myId then return end
+                        Cfg.SupportRemain = s
+                        UI.SupportBarLabel.Text = string.format("Support: %02d:%02d", math.floor(s / 60), s % 60)
+                        UI.SupportBarFill.Size = UDim2.new(s / 420, 0, 1, 0)
+                        task.wait(1)
+                    end
+                    Fn.ClearSavedAnswers()
+                    Cfg.SupportState = "CHECK"
+                    UI.SupportBarFill.BackgroundColor3 = Color3.fromRGB(220, 145, 45)
+                    for s = 60, 1, -1 do
+                        if not Cfg.Support or Cfg.CycleId ~= myId then return end
+                        Cfg.SupportRemain = s
+                        UI.SupportBarLabel.Text = "Check period: " .. s .. "s"
+                        UI.SupportBarFill.Size = UDim2.new(s / 60, 0, 1, 0)
+                        task.wait(1)
+                    end
+                end
+            end)
+        else
+            Cfg.SupportState, Cfg.CycleId = "OFF", Cfg.CycleId + 1
+            Fn.ResetAnsBoxSize()
+            Fn.UpdateSubTogglesUI()
+        end
+    end)
+
+    RunService.RenderStepped:Connect(function()
+        local sl, rt = -1 + ((tick() * 1.2) % 2), (tick() * 150) % 360
+        for _, g in ipairs(SlideGrads) do g.Offset = Vector2.new(sl, 0) end
+        for _, r in ipairs(SpinGrads) do r.Rotation = rt end
+        if not Cfg.Safety then return end
+        local Char = Player.Character
+        local Root = Char and Char:FindFirstChild("HumanoidRootPart")
+        local BestT, BestH, BestD = Fn.FindNearestTeacherHead(Root)
+        if BestT then
+            UI.TeacherLabel.Text = string.format("Teacher: %s (%d studs)", BestT.Name, math.floor(BestD + 0.5))
+        else
+            UI.TeacherLabel.Text = "Teacher: Not found"
+        end
+        if not Root or not BestH then Cfg.SafeScore = 100 UI.Percentage.Text = "--%" return end
+        local Look, Diff = BestH.CFrame.LookVector, Root.Position - BestH.Position
+        local HD, PD = Vector3.new(Look.X, 0, Look.Z), Vector3.new(Diff.X, 0, Diff.Z)
+        if HD.Magnitude < 0.001 or PD.Magnitude < 0.001 then return end
+        Cfg.SafeScore = math.floor(math.clamp((1 - math.clamp(HD.Unit:Dot(PD.Unit), -1, 1)) * 75, 0, 100) + 0.5)
+        UI.Percentage.Text, UI.WarningLabel.Visible = Cfg.SafeScore .. "%", (Cfg.SafeScore < 26)
+        UI.Percentage.TextColor3 = (Cfg.SafeScore <= 30 and Color3.fromRGB(255, 75, 75)) or (Cfg.SafeScore <= 70 and Color3.fromRGB(255, 190, 65)) or Color3.fromRGB(75, 230, 130)
+        if Cfg.Avoid and Cfg.SafeScore < 40 then
+            local ph = Fn.FindPhoneTool(Char)
+            if ph and ph.Parent == Char then Fn.StopViewingAndEquipPen(Char) end
+        end
+    end)
+
+    task.spawn(function()
+        while UI.ScreenGui and UI.ScreenGui.Parent do
+            if UI.HubClockLabel then
+                UI.HubClockLabel.Text = "Time: " .. os.date("%H:%M:%S")
+            end
+            if Fn.UpdateAllPlayersESP then Fn.UpdateAllPlayersESP() end
+            if Cfg.Safety and Cfg.Support then
+                if Cfg.SupportState == "ACTIVE" then
+                    Fn.CaptureFromPhoneScreen()
+                    local ansMap, formatted, numCols = Fn.GetSavedAnswers()
+                    if ansMap and formatted then
+                        local w = math.max(230, numCols * 60)
+                        UI.AnsScroll.CanvasSize = UDim2.fromOffset(w + 10, 218)
+                        UI.AnswersLabel.Size = UDim2.fromOffset(w, 216)
+                        UI.AnswersLabel.TextWrapped = false
+                        UI.AnswersLabel.TextColor3 = Color3.fromRGB(75, 235, 120)
+                        UI.AnswersLabel.Text = formatted
+                    else
+                        Fn.ResetAnsBoxSize()
+                        UI.AnswersLabel.TextColor3 = Color3.fromRGB(165, 220, 255)
+                        UI.AnswersLabel.Text = "Answer support ON:\nLoad answers on Phone1 once!"
+                    end
+                elseif Cfg.SupportState == "CHECK" then
+                    Fn.ResetAnsBoxSize()
+                    UI.AnswersLabel.TextColor3 = Color3.fromRGB(255, 195, 85)
+                    UI.AnswersLabel.Text = "Check period: " .. Cfg.SupportRemain .. "s..."
+                end
+            end
+            task.wait(0.25)
+        end
+    end)
+end
+
+Fn.BuildBaseUI()
+Fn.BuildIntroUI()
+Fn.BuildMathUI()
+Fn.BuildTopBarUI()
+Fn.BuildTabBarUI()
+Fn.BuildPagesAndToggles()
+Fn.BuildMenuAndLogPages()
+Fn.BuildMainPage()
+Fn.BuildUpdatePage()
+Fn.BuildHelpPage()
+Fn.BindDragAndTabs()
+Fn.BindToggleControls()
+Fn.InitTeacherAndPaperSystem()
+Fn.InitPlayerESPSystem()
+Fn.InitAntiLagSystem()
+Fn.InitAnswerSupportSystem()
+Fn.StartEngine()
+Fn.StartLoopsAndBoot()
